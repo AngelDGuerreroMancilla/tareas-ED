@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Inventario</title>
+    <script src="./producto.js"></script>
+    <script src="./inventario.js"></script>
+</head>
+<body>
+    <h1>Control de Inventario</h1>
+    
+    <form id="formProducto">
+        <label for="codigo">Código:</label>
+        <input type="number" id="codigo" required><br><br>
+
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" required><br><br>
+
+        <label for="cantidad">Cantidad:</label>
+        <input type="number" id="cantidad" required><br><br>
+
+        <label for="costo">Costo:</label>
+        <input type="number" id="costo" required><br><br>
+
+        <button type="button" id="btnAgregar">Agregar</button>
+        <button type="button" id="btnBuscar">Buscar por código</button>
+        <button type="button" id="btnListar">Listar productos</button>
+    </form>
+
+    <pre id="resultado"></pre>
+
+    <script>
+        const inventario = new Inventario();
+
+      
+        const resultado = document.getElementById("resultado");
+        const codigo = document.getElementById("codigo");
+        const nombre = document.getElementById("nombre");
+        const cantidad = document.getElementById("cantidad");
+        const costo = document.getElementById("costo");
+
+
+        document.getElementById("btnAgregar").addEventListener("click", () => {
+            const producto = new Producto(
+                parseInt(codigo.value),
+                nombre.value,
+                parseInt(cantidad.value),
+                parseFloat(costo.value)
+            );
+            inventario.agregar(producto);
+            resultado.textContent = " Producto agregado";
+            document.getElementById("formProducto").reset();
+        });
+
+        document.getElementById("btnBuscar").addEventListener("click", () => {
+            const producto = inventario.buscar(parseInt(codigo.value));
+            if (producto) {
+                resultado.textContent = "Producto encontrado:\n" + producto.info();
+            } else {
+                resultado.textContent = "Producto no encontrado.";
+            }
+        });
+
+        document.getElementById("btnListar").addEventListener("click", () => {
+            resultado.textContent = inventario.listar();
+        });
+    </script>
+</body>
+</html>
