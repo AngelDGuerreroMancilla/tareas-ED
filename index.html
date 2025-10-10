@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Avanzado</title>
+</head>
+<body>
+
+
+
+        <label for="codigo">Código:</label>
+        <input type="number" id="codigo" placeholder="Debe ser único y numérico">
+   
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" placeholder="Ej: Monitor 24 pulgadas">
+    
+        <label for="cantidad">Cantidad:</label>
+        <input type="number" id="cantidad" placeholder="Ej: 15">
+
+        <label for="costo">Costo:</label>
+        <input type="number" id="costo" placeholder="Ej: 250"> 
+
+
+
+    
+    <button id="btnAgregar">Agregar</button>
+    <button id="btnBuscar">Buscar</button>
+    <button id="btnEliminar">Eliminar</button>
+    <button id="btnListar">Listar</button>
+    <button id="btnListarInverso">Listar Inverso</button>
+    <button id="btnExtraerPrimero">Extraer Primero</button>
+    <button id="btnExtraerUltimo">Extraer Último</button>
+    
+
+    <h2>Detalle de Operaciones</h2>
+    <div id="detalles">
+       
+    </div>
+    
+    <script src="prod.js"></script>
+    <script src="inv.js"></script>
+
+    <script>
+        const miInventario = new Inventario();
+
+        const codigoInput = document.getElementById('codigo');
+        const nombreInput = document.getElementById('nombre');
+        const cantidadInput = document.getElementById('cantidad');
+        const costoInput = document.getElementById('costo');
+        const detallesDiv = document.getElementById('detalles');
+
+        function agregarDetalle(titulo, contenidoHtml) {
+            detallesDiv.innerHTML = `<h3>${titulo}</h3>` + contenidoHtml + "<hr>" + detallesDiv.innerHTML;
+        }
+
+        document.getElementById('btnAgregar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            const nombre = nombreInput.value;
+            const cantidad = parseInt(cantidadInput.value);
+            const costo = parseFloat(costoInput.value);
+
+            if (!codigo || !nombre || !cantidad || !costo) {
+                alert("Por favor, llene todos los campos.");
+                return;
+            }
+
+            const nuevoProducto = new Producto(codigo, nombre, cantidad, costo);
+            const agregado = miInventario.agregar(nuevoProducto);
+
+            if (agregado) {
+                agregarDetalle("Producto Agregado", nuevoProducto.infoHtml());
+            } else {
+                agregarDetalle("Error al Agregar", `<p>El código ${codigo} ya existe-</p>`);
+            }
+        });
+
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            if (!codigo) {
+                alert("Ingrese un código para buscar");
+                return;
+            }
+            const producto = miInventario.buscar(codigo);
+            if (producto) {
+                agregarDetalle("Producto Encontrado", producto.infoHtml());
+            } else {
+                agregarDetalle("Búsqueda Fallida", `<p>No se encontró el producto con código <strong>${codigo}</strong>.</p>`);
+            }
+        });
+
+        document.getElementById('btnEliminar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            if (!codigo) {
+                alert("Ingrese un código para eliminar.");
+                return;
+            }
+            const productoEliminado = miInventario.eliminar(codigo);
+            if (productoEliminado) {
+                agregarDetalle("Producto Eliminado", productoEliminado.infoHtml());
+            } else {
+                agregarDetalle("Error al Eliminar", `<p>No se encontró el producto con código ${codigo}</p>`);
+            }
+        });
+
+        document.getElementById('btnListar').addEventListener('click', () => {
+            agregarDetalle("Listado ", miInventario.listar());
+        });
+
+        document.getElementById('btnListarInverso').addEventListener('click', () => {
+            agregarDetalle("Listado Inverso", miInventario.listarInverso());
+        });
+
+        document.getElementById('btnExtraerPrimero').addEventListener('click', () => {
+            const producto = miInventario.extraerPrimero();
+            if (producto) {
+                agregarDetalle("Primero Extraído", producto.infoHtml());
+            } else {
+                agregarDetalle("Error al Extraer", "<p>El inventario está vacío.</p>");
+            }
+        });
+
+        document.getElementById('btnExtraerUltimo').addEventListener('click', () => {
+            const producto = miInventario.extraerUltimo();
+            if (producto) {
+                agregarDetalle(" ultimo Extraído", producto.infoHtml());
+            }
+        });
+    </script>
+
+</body>
+</html>

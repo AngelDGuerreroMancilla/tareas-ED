@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Avanzado</title>
+</head>
+<body>
+
+    <h1>Gestor de Inventario ⚙️</h1>
+
+    <h3>Datos del Producto</h3>
+    <p>
+        <label for="codigo">Código:</label>
+        <input type="number" id="codigo" placeholder="Debe ser único y numérico">
+    </p>
+    <p>
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" placeholder="Ej: Monitor 24 pulgadas">
+    </p>
+    <p>
+        <label for="cantidad">Cantidad:</label>
+        <input type="number" id="cantidad" placeholder="Ej: 15">
+    </p>
+    <p>
+        <label for="costo">Costo:</label>
+        <input type="number" id="costo" placeholder="Ej: 250">
+    </p>
+
+    <hr>
+
+    <h3>Acciones</h3>
+    <button id="btnAgregar">Agregar</button>
+    <button id="btnBuscar">Buscar (Búsqueda Binaria)</button>
+    <button id="btnEliminar">Eliminar</button>
+    <button id="btnListar">Listar</button>
+    <button id="btnListarInverso">Listar Inverso</button>
+    <button id="btnExtraerPrimero">Extraer Primero</button>
+    <button id="btnExtraerUltimo">Extraer Último</button>
+    
+    <hr>
+
+    <h2>Detalle de Operaciones</h2>
+    <div id="detalles">
+        <p>Aquí se mostrarán los resultados de cada acción.</p>
+    </div>
+    
+    <script>
+        // ========= CLASE PRODUCTO ========= //
+        class Producto {
+            constructor(codigo, nombre, cantidad, costo) {
+                this.codigo = codigo;
+                this.nombre = nombre;
+                this.cantidad = cantidad;
+                this.costo = costo;
+            }
+
+            infoHtml() {
+                return `
+                    <div style="border: 1px solid #ccc; padding: 10px; margin-top: 5px; border-radius: 5px;">
+                        <p><strong>Código:</strong> ${this.codigo} | <strong>Nombre:</strong> ${this.nombre} | <strong>Cantidad:</strong> ${this.cantidad} | <strong>Costo:</strong> $${this.costo}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ========= CLASE INVENTARIO ========= //
+        class Inventario {
+            constructor() {
+                this.productos = [];
+            }
+
+            agregar(producto) {
+                let low = 0;
+                let high = this.productos.length - 1;
+                let pos = this.productos.length;
+
+                while (low <= high) {
+                    let mid = Math.floor((low + high) / 2);
+                    if (this.productos[mid].codigo === producto.codigo) {
+                        return false; // Código duplicado
+                    } else if (this.productos[mid].codigo < producto.codigo) {
+                        low = mid + 1;
+                    } else {
+                        high = mid - 1;
+                        pos = mid;
+                    }
+                }
+                
+                this.productos.push(null);
+                for (let i = this.productos.length - 1; i > pos; i--) {
+                    this.productos[i] = this.productos[i - 1];
+                }
+                this.productos[pos] = producto;
+                return true;
+            }
+
+            buscar(codigo) {
+                let low = 0;
+                let high = this.productos.length - 1;
+
+                while (low <= high) {
+                    let mid = Math.floor((low + high) / 2);
+                    let guess = this.productos[mid];
+
+                    if (guess.codigo === codigo) {
+                        return guess;
+                    }
+                    if (guess.codigo > codigo) {
+                        high = mid - 1;
+                    } else {
+                        low = mid + 1;
+                    }
+                }
+                return null;
+            }
+
+            eliminar(codigo) {
+                let index = -1;
+                let low = 0;
+                let high = this.productos.length - 1;
+                while (low <= high) {
+                    let mid = Math.floor((low + high) / 2);
+                    if (this.productos[mid].codigo === codigo) {
+                        index = mid;
+                        break;
+                    } else if (this.productos[mid].codigo < codigo) {
+                        low = mid + 1;
+                    } else {
+                        high = mid - 1;
+                    }
+                }
+
+                if (index === -1) {
+                    return null;
+                }
+                
+                const productoEliminado = this.productos[index];
+                for (let i = index; i < this.productos.length - 1; i++) {
+                    this.productos[i] = this.productos[i + 1];
+                }
+                this.productos.pop();
+                return productoEliminado;
+            }
+
+            extraerPrimero() {
+                if (this.productos.length === 0) return null;
+                const primerProducto = this.productos[0];
+                for (let i = 0; i < this.productos.length - 1; i++) {
+                    this.productos[i] = this.productos[i + 1];
+                }
+                this.productos.pop();
+                return primerProducto;
+            }
+
+            extraerUltimo() {
+                if (this.productos.length === 0) return null;
+                return this.productos.pop();
+            }
+
+            listar() {
+                if (this.productos.length === 0) return "<h4>El inventario está vacío.</h4>";
+                let html = "<h3>Listado de Productos</h3>";
+                for (let i = 0; i < this.productos.length; i++) {
+                    html += this.productos[i].infoHtml();
+                }
+                return html;
+            }
+
+            listarInverso() {
+                if (this.productos.length === 0) return "<h4>El inventario está vacío.</h4>";
+                let html = "<h3>Listado de Productos (Inverso)</h3>";
+                for (let i = this.productos.length - 1; i >= 0; i--) {
+                    html += this.productos[i].infoHtml();
+                }
+                return html;
+            }
+        }
+
+        // ========= LÓGICA DE LA INTERFAZ ========= //
+        const miInventario = new Inventario();
+
+        const codigoInput = document.getElementById('codigo');
+        const nombreInput = document.getElementById('nombre');
+        const cantidadInput = document.getElementById('cantidad');
+        const costoInput = document.getElementById('costo');
+        const detallesDiv = document.getElementById('detalles');
+
+        function agregarDetalle(titulo, contenidoHtml) {
+            detallesDiv.innerHTML = `<h3>${titulo}</h3>` + contenidoHtml + "<hr>" + detallesDiv.innerHTML;
+        }
+
+        document.getElementById('btnAgregar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            const nombre = nombreInput.value;
+            const cantidad = parseInt(cantidadInput.value);
+            const costo = parseFloat(costoInput.value);
+
+            if (!codigo || !nombre || !cantidad || !costo) {
+                alert("Por favor, llene todos los campos.");
+                return;
+            }
+
+            const nuevoProducto = new Producto(codigo, nombre, cantidad, costo);
+            const agregado = miInventario.agregar(nuevoProducto);
+
+            if (agregado) {
+                agregarDetalle("✅ Producto Agregado", nuevoProducto.infoHtml());
+            } else {
+                agregarDetalle("❌ Error al Agregar", `<p>El código <strong>${codigo}</strong> ya existe en el inventario.</p>`);
+            }
+        });
+
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            if (!codigo) {
+                alert("Ingrese un código para buscar.");
+                return;
+            }
+            const producto = miInventario.buscar(codigo);
+            if (producto) {
+                agregarDetalle("🔍 Producto Encontrado", producto.infoHtml());
+            } else {
+                agregarDetalle("❌ Búsqueda Fallida", `<p>No se encontró el producto con código <strong>${codigo}</strong>.</p>`);
+            }
+        });
+
+        document.getElementById('btnEliminar').addEventListener('click', () => {
+            const codigo = parseInt(codigoInput.value);
+            if (!codigo) {
+                alert("Ingrese un código para eliminar.");
+                return;
+            }
+            const productoEliminado = miInventario.eliminar(codigo);
+            if (productoEliminado) {
+                agregarDetalle("🗑️ Producto Eliminado", productoEliminado.infoHtml());
+            } else {
+                agregarDetalle("❌ Error al Eliminar", `<p>No se encontró el producto con código <strong>${codigo}</strong>.</p>`);
+            }
+        });
+
+        document.getElementById('btnListar').addEventListener('click', () => {
+            agregarDetalle("🧾 Listado Completo", miInventario.listar());
+        });
+
+        document.getElementById('btnListarInverso').addEventListener('click', () => {
+            agregarDetalle("🧾 Listado Inverso", miInventario.listarInverso());
+        });
+
+        document.getElementById('btnExtraerPrimero').addEventListener('click', () => {
+            const producto = miInventario.extraerPrimero();
+            if (producto) {
+                agregarDetalle("📤 Primero Extraído", producto.infoHtml());
+            } else {
+                agregarDetalle("❌ Error al Extraer", "<p>El inventario está vacío.</p>");
+            }
+        });
+
+        document.getElementById('btnExtraerUltimo').addEventListener('click', () => {
+            const producto = miInventario.extraerUltimo();
+            if (producto) {
+                agregarDetalle("📥 Último Extraído", producto.infoHtml());
+            } else {
+                agregarDetalle("❌ Error al Extraer", "<p>El inventario está vacío.</p>");
+            }
+        });
+    </script>
+
+</body>
+</html>
