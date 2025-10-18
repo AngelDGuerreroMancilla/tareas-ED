@@ -1,106 +1,108 @@
-class Inventario {
+import { Producto } from './prod.js';
+
+export class Inventario {
     constructor() {
-        this.productos = [];
+        this.primero = null;
     }
+
 
     agregar(producto) {
-        let low = 0;
-        let high = this.productos.length - 1;
-        let pos = this.productos.length;
-
-        while (low <= high) {
-            let mid = Math.floor((low + high) / 2);
-            if (this.productos[mid].codigo === producto.codigo) {
-                return false; 
-            } else if (this.productos[mid].codigo < producto.codigo) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-                pos = mid;
+        if (this.primero === null) {
+            this.primero = producto;
+        } else {
+            let aux = this.primero;
+            while (aux.siguiente !== null) {
+                aux = aux.siguiente;
             }
+            aux.siguiente = producto;
         }
-        
-        this.productos.push(null);
-        for (let i = this.productos.length - 1; i > pos; i--) {
-            this.productos[i] = this.productos[i - 1];
-        }
-        this.productos[pos] = producto;
-        return true;
     }
 
+    agregarInicio(producto) {
+        producto.siguiente = this.primero;
+        this.primero = producto;
+    }
+
+    insertarEn(pos, producto) {
+        if (pos <= 1 || this.primero === null) {
+            this.agregarInicio(producto);
+            return;
+        }
+
+        let actual = this.primero;
+        let contador = 1;
+        while (actual !== null && contador < pos - 1) {
+            actual = actual.siguiente;
+            contador++;
+        }
+
+        if (actual === null) {
+            this.agregar(producto); 
+        } else {
+            producto.siguiente = actual.siguiente;
+            actual.siguiente = producto;
+        }
+    }
+
+
     buscar(codigo) {
-        let low = 0;
-        let high = this.productos.length - 1;
-
-        while (low <= high) {
-            let mid = Math.floor((low + high) / 2);
-            let guess = this.productos[mid];
-
-            if (guess.codigo === codigo) {
-                return guess;
-            }
-            if (guess.codigo > codigo) {
-                high = mid - 1;
-            } else {
-                low = mid + 1;
-            }
+        let actual = this.primero;
+        while (actual !== null) {
+            if (actual.codigo === codigo) return actual;
+            actual = actual.siguiente;
         }
         return null;
     }
 
+
     eliminar(codigo) {
-        let index = -1;
-        let low = 0;
-        let high = this.productos.length - 1;
-        while (low <= high) {
-            let mid = Math.floor((low + high) / 2);
-            if (this.productos[mid].codigo === codigo) {
-                index = mid;
-                break;
-            } else if (this.productos[mid].codigo < codigo) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
+        if (this.primero === null) return null;
+
+ 
+        if (this.primero.codigo === codigo) {
+            const eliminado = this.primero;
+            this.primero = this.primero.siguiente;
+            eliminado.siguiente = null;
+            return eliminado;
         }
 
-        if (index === -1) {
-            return null;
+
+        let actual = this.primero;
+        while (actual.siguiente !== null) {
+            if (actual.siguiente.codigo === codigo) {
+                const eliminado = actual.siguiente;
+                actual.siguiente = actual.siguiente.siguiente;
+                eliminado.siguiente = null;
+                return eliminado;
+            }
+            actual = actual.siguiente;
         }
-        
-        const productoEliminado = this.productos[index];
-        for (let i = index; i < this.productos.length - 1; i++) {
-            this.productos[i] = this.productos[i + 1];
-        }
-        this.productos.pop();
-        return productoEliminado;
+        return null;
     }
+
 
     extraerPrimero() {
-        if (this.productos.length === 0) return null;
-        return this.productos.shift();
+        if (this.primero === null) return null;
+        const extraido = this.primero;
+        this.primero = this.primero.siguiente;
+        extraido.siguiente = null;
+        return extraido;
     }
 
-    extraerUltimo() {
-        if (this.productos.length === 0) return null;
-        return this.productos.pop();
-    }
 
     listar() {
-        if (this.productos.length === 0) return "<h4>El inventario está vacío.</h4>";
-        let html = "<h3>Listado de Productos</h3>";
-        for (let i = 0; i < this.productos.length; i++) {
-            html += this.productos[i].infoHtml();
+        let actual = this.primero;
+        let html = "<h3>Listado de productos:</h3>";
+        while (actual !== null) {
+            html += actual.infoHTML();
+            actual = actual.siguiente;
         }
-        return html;
+        return html || "<p>Inventario vacío</p>";
     }
 
-    listarInverso() {
-        if (this.productos.length === 0) return "<h4>El inventario está vacío.</h4>";
-        let html = "<h3>Listado de Productos (Inverso)</h3>";
-        for (let i = this.productos.length - 1; i >= 0; i--) {
-            html += this.productos[i].infoHtml();
-        }
-        return html;
+
+    listarInverso(nodo = this.primero) {
+        if (nodo === null) return "";
+        return this.listarInverso(nodo.siguiente) + nodo.infoHTML();
     }
 }

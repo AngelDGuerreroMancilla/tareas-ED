@@ -1,132 +1,111 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventario Avanzado</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario con Lista Enlazada</title>
+
 </head>
 <body>
 
+  <h1>Inventario con Lista Enlazada</h1>
 
+  <div>
+    <input id="codigo" type="number" placeholder="Código">
+    <input id="nombre" type="text" placeholder="Nombre">
+    <input id="cantidad" type="number" placeholder="Cantidad">
+    <input id="costo" type="number" placeholder="Costo">
+    <input id="posicion" type="number" placeholder="Posición (para insertar)">
+  </div>
 
-        <label for="codigo">Código:</label>
-        <input type="number" id="codigo" placeholder="Debe ser único y numérico">
-   
-        <label for="nombre">Nombre:</label>
-        <input type="text" id="nombre" placeholder="Ej: Monitor 24 pulgadas">
-    
-        <label for="cantidad">Cantidad:</label>
-        <input type="number" id="cantidad" placeholder="Ej: 15">
-
-        <label for="costo">Costo:</label>
-        <input type="number" id="costo" placeholder="Ej: 250"> 
-
-
-
-    
-    <button id="btnAgregar">Agregar</button>
+  <div>
+    <button id="btnAgregar">Agregar al final</button>
+    <button id="btnInicio">Agregar al inicio</button>
+    <button id="btnInsertar">Insertar en posición</button>
     <button id="btnBuscar">Buscar</button>
     <button id="btnEliminar">Eliminar</button>
+    <button id="btnExtraer">Extraer primero</button>
     <button id="btnListar">Listar</button>
-    <button id="btnListarInverso">Listar Inverso</button>
-    <button id="btnExtraerPrimero">Extraer Primero</button>
-    <button id="btnExtraerUltimo">Extraer Último</button>
-    
+    <button id="btnListarInverso">Listar inverso</button>
+  </div>
 
-    <h2>Detalle de Operaciones</h2>
-    <div id="detalles">
-       
-    </div>
-    
-    <script src="prod.js"></script>
-    <script src="inv.js"></script>
+  <div id="resultado"></div>
 
-    <script>
-        const miInventario = new Inventario();
+  <script type="module">
+    import { Producto } from './prod.js';
+    import { Inventario } from './inv.js';
 
-        const codigoInput = document.getElementById('codigo');
-        const nombreInput = document.getElementById('nombre');
-        const cantidadInput = document.getElementById('cantidad');
-        const costoInput = document.getElementById('costo');
-        const detallesDiv = document.getElementById('detalles');
+    const inventario = new Inventario();
+    const div = document.getElementById("resultado");
 
-        function agregarDetalle(titulo, contenidoHtml) {
-            detallesDiv.innerHTML = `<h3>${titulo}</h3>` + contenidoHtml + "<hr>" + detallesDiv.innerHTML;
-        }
+    function leerDatos() {
+      const codigo = parseInt(document.getElementById("codigo").value);
+      const nombre = document.getElementById("nombre").value.trim();
+      const cantidad = parseInt(document.getElementById("cantidad").value);
+      const costo = parseFloat(document.getElementById("costo").value);
+      if (!codigo || !nombre || !cantidad || !costo) {
+        div.innerHTML = "Todos los campos son obligatorios.";
+        return null;
+      }
+      return new Producto(codigo, nombre, cantidad, costo);
+    }
 
-        document.getElementById('btnAgregar').addEventListener('click', () => {
-            const codigo = parseInt(codigoInput.value);
-            const nombre = nombreInput.value;
-            const cantidad = parseInt(cantidadInput.value);
-            const costo = parseFloat(costoInput.value);
+    document.getElementById("btnAgregar").addEventListener("click", () => {
+      const prod = leerDatos();
+      if (prod) {
+        inventario.agregar(prod);
+        div.innerHTML = "Agregado al final.<br>" + inventario.listar();
+      }
+    });
 
-            if (!codigo || !nombre || !cantidad || !costo) {
-                alert("Por favor, llene todos los campos.");
-                return;
-            }
+    document.getElementById("btnInicio").addEventListener("click", () => {
+      const prod = leerDatos();
+      if (prod) {
+        inventario.agregarInicio(prod);
+        div.innerHTML = " Agregado al inicio.<br>" + inventario.listar();
+      }
+    });
 
-            const nuevoProducto = new Producto(codigo, nombre, cantidad, costo);
-            const agregado = miInventario.agregar(nuevoProducto);
+    document.getElementById("btnInsertar").addEventListener("click", () => {
+      const prod = leerDatos();
+      const pos = parseInt(document.getElementById("posicion").value);
+      if (prod && pos) {
+        inventario.insertarEn(pos, prod);
+        div.innerHTML = `Insertado en posición ${pos}.<br>` + inventario.listar();
+      }
+    });
 
-            if (agregado) {
-                agregarDetalle("Producto Agregado", nuevoProducto.infoHtml());
-            } else {
-                agregarDetalle("Error al Agregar", `<p>El código ${codigo} ya existe-</p>`);
-            }
-        });
+    document.getElementById("btnBuscar").addEventListener("click", () => {
+      const codigo = parseInt(document.getElementById("codigo").value);
+      const encontrado = inventario.buscar(codigo);
+      div.innerHTML = encontrado
+        ? "<h3>Producto encontrado:</h3>" + encontrado.infoHTML()
+        : "No existe ese producto.";
+    });
 
-        document.getElementById('btnBuscar').addEventListener('click', () => {
-            const codigo = parseInt(codigoInput.value);
-            if (!codigo) {
-                alert("Ingrese un código para buscar");
-                return;
-            }
-            const producto = miInventario.buscar(codigo);
-            if (producto) {
-                agregarDetalle("Producto Encontrado", producto.infoHtml());
-            } else {
-                agregarDetalle("Búsqueda Fallida", `<p>No se encontró el producto con código <strong>${codigo}</strong>.</p>`);
-            }
-        });
+    document.getElementById("btnEliminar").addEventListener("click", () => {
+      const codigo = parseInt(document.getElementById("codigo").value);
+      const eliminado = inventario.eliminar(codigo);
+      div.innerHTML = eliminado
+        ? "Producto eliminado:<br>" + eliminado.infoHTML()
+        : " No existe ese producto.";
+    });
 
-        document.getElementById('btnEliminar').addEventListener('click', () => {
-            const codigo = parseInt(codigoInput.value);
-            if (!codigo) {
-                alert("Ingrese un código para eliminar.");
-                return;
-            }
-            const productoEliminado = miInventario.eliminar(codigo);
-            if (productoEliminado) {
-                agregarDetalle("Producto Eliminado", productoEliminado.infoHtml());
-            } else {
-                agregarDetalle("Error al Eliminar", `<p>No se encontró el producto con código ${codigo}</p>`);
-            }
-        });
+    document.getElementById("btnExtraer").addEventListener("click", () => {
+      const extraido = inventario.extraerPrimero();
+      div.innerHTML = extraido
+        ? "Extraído:<br>" + extraido.infoHTML()
+        : "El inventario está vacío.";
+    });
 
-        document.getElementById('btnListar').addEventListener('click', () => {
-            agregarDetalle("Listado ", miInventario.listar());
-        });
+    document.getElementById("btnListar").addEventListener("click", () => {
+      div.innerHTML = inventario.listar();
+    });
 
-        document.getElementById('btnListarInverso').addEventListener('click', () => {
-            agregarDetalle("Listado Inverso", miInventario.listarInverso());
-        });
-
-        document.getElementById('btnExtraerPrimero').addEventListener('click', () => {
-            const producto = miInventario.extraerPrimero();
-            if (producto) {
-                agregarDetalle("Primero Extraído", producto.infoHtml());
-            } else {
-                agregarDetalle("Error al Extraer", "<p>El inventario está vacío.</p>");
-            }
-        });
-
-        document.getElementById('btnExtraerUltimo').addEventListener('click', () => {
-            const producto = miInventario.extraerUltimo();
-            if (producto) {
-                agregarDetalle(" ultimo Extraído", producto.infoHtml());
-            }
-        });
-    </script>
+    document.getElementById("btnListarInverso").addEventListener("click", () => {
+      div.innerHTML = "<h3>Listado inverso:</h3>" + inventario.listarInverso();
+    });
+  </script>
 
 </body>
 </html>

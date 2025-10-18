@@ -1,16 +1,18 @@
-class Producto {
+export class Producto {
     constructor(codigo, nombre, cantidad, costo) {
         this.codigo = codigo;
         this.nombre = nombre;
         this.cantidad = cantidad;
         this.costo = costo;
+        this.siguiente = null; 
     }
 
-    infoHtml() {
+    infoHTML() {
         return `
-            <div style="border: 1px solid #ccc; padding: 10px; margin-top: 5px; border-radius: 5px;">
-                <p><strong>Código:</strong> ${this.codigo} | <strong>Nombre:</strong> ${this.nombre} | <strong>Cantidad:</strong> ${this.cantidad} | <strong>Costo:</strong> $${this.costo}</p>
-            </div>
+            <p><b>Código:</b> ${this.codigo} |
+            <b>Nombre:</b> ${this.nombre} |
+            <b>Cantidad:</b> ${this.cantidad} |
+            <b>Costo:</b> $${this.costo}</p>
         `;
     }
 }
