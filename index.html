@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+    <h1>
+        inventario con vectores
+    </h1>
+    <br>
+    <input type="number" placeholder="codigo" id="cod">
+    <input type="text" placeholder="nombre" id="nomb">
+    <input type="number" placeholder="cantidad" id="cant">
+    <input type="number" placeholder="costo" id="cost">
+    <div>
+        <button id="insertar">insertar</button>
+        <button id="buscar">buscar por codigo</button>
+        <button id="eliminar">eliminar por codigo</button>
+        <button id="listado">recuperar listado</button>
+        <button id="listadoInverso">listado inverso</button>
+        <button id="extraerPrimero">extraer Primero</button>
+        <button id="extraerUltimo">extraer Ultimo</button>
+    </div>
+    <div id="detalles">
+    </div>
+    <script>
+        class Producto {
+            constructor(codigo, nombre, cantidad, costo){
+                this.codigo = codigo;
+                this.nombre = nombre;
+                this.cantidad= cantidad;
+                this.costo = costo;
+                this.siguiente= null;
+                this.anterior= null
+            }
+            info(){
+                return `codigo : ${this.codigo} nombre: ${this.nombre}, cantidad ${this.cantidad}, costo: ${this.costo}`
+            }
+            infoHtml(){
+                return `<h4>codigo :</h4> ${this.codigo}
+                <br> 
+                <h4> nombre: </h4> ${this.nombre}
+                <br> 
+                <h4>cantidad: </h4> ${this.cantidad}
+                <br>
+                <h4>costo:</h4> ${this.costo}`
+            }
+        }
+        class Inventario {
+            constructor(){
+                this.primero= null;
+                this.ultimo= null
+            }
+            agregar(producto){
+                let codigo= producto.codigo
+                if(this.buscar(codigo) != null){
+                } 	else if(this.primero== null ){
+                    this.primero= producto
+                    this.ultimo=producto
+                    return producto
+                }else{
+                    let actual= this.primero;
+                    while(actual != null && actual.codigo < codigo){
+                        actual = actual.siguiente
+                    }
+                    if(actual== null){
+                        this.ultimo.siguiente= producto;
+                        producto.anterior= this.ultimo;
+                        this.ultimo= producto
+                        return producto
+                    } if (actual == this.primero){
+                        producto.siguiente= this.primero
+                        this.primero.anterior= producto
+                        this.primero = producto;
+                        return producto
+                    }else{
+                        let anterior= actual.anterior
+                        producto.anterior =anterior
+                        producto.siguiente = actual
+                        anterior.siguiente= producto
+                        actual.anterior= producto;
+                        return producto
+                    }
+                }
+                return null
+            }
+            eliminarCodigo(codigo) {
+                let nodoAEliminar = this.buscar(codigo);
+                if (nodoAEliminar === null) {
+                    return null;
+                }
+                let anterior = nodoAEliminar.anterior;
+                let siguiente = nodoAEliminar.siguiente;
+                if (anterior === null) {
+                    this.primero = siguiente;
+                } else {
+                    anterior.siguiente = siguiente;
+                }
+                if (siguiente === null) {
+                    this.ultimo = anterior;
+                } else {
+                    siguiente.anterior = anterior;
+                }
+                nodoAEliminar.anterior = null;
+                nodoAEliminar.siguiente = null;
+                return nodoAEliminar;
+            }
+            listar(){
+                let listado = `\n`
+                let actual= this.primero;
+                if (this.primero){
+                    while(actual != null){
+                    listado+= actual.info() +`\n`
+                    actual = actual.siguiente
+                    }
+                    return `listado : ${listado}`
+                }
+                return `vacio `;
+            }
+            listadoInverso(){
+                let listado = `\n`
+                let actual= this.ultimo;
+                if (this.ultimo){
+                    while(actual != null){
+                    listado+= actual.info() +`\n`
+                    actual = actual.anterior;
+                    }
+                    return `listado : ${listado}`
+                }
+                return `vacio `;
+            }
+            buscar(codigo){
+                let actual = this.primero
+                while(actual !== null){
+                    if (actual.codigo === codigo){
+                        return actual
+                    }
+                    if (actual.codigo > codigo){
+                        return null
+                    }
+                    actual= actual.siguiente
+                }
+                return null
+            }
+            extraerPrimero() {
+                if (this.primero === null) {
+                    return null;
+                }
+                let aux = this.primero;
+                this.primero = aux.siguiente;
+                if (this.primero !== null) {
+                    this.primero.anterior = null;
+                } else {
+                    this.ultimo = null;
+                }
+                aux.siguiente = null;
+                return aux;
+            }
+            extraerUltimo() {
+                if (this.ultimo === null) {
+                    return null;
+                }
+                let aux = this.ultimo;
+                this.ultimo = aux.anterior;
+                if (this.ultimo === null) {
+                    this.primero = null;
+                } else {
+                    this.ultimo.siguiente = null;
+                }
+                aux.anterior = null;
+                return aux;
+            }
+        }
+        const miInv= new Inventario();
+        const btnInsertar=document.getElementById("insertar");
+        btnInsertar.addEventListener("click",()=>{
+            let codigo= document.getElementById("cod").value;
+            let nombre= document.getElementById("nomb").value;
+            let cantidad= Number(document.getElementById("cant").value);
+            let costo= Number(document.getElementById("cost").value);
+            let producto = new Producto(codigo, nombre, cantidad, costo);
+            let agregado = miInv.agregar(producto)
+            let msg= document.getElementById("detalles");
+            if (agregado){
+                msg.innerHTML += "<p> se agrego producto" 	+ producto.infoHtml() + "<p>"
+            } else {
+                msg.innerHTML += "<p> el codigo ya existe <p>"
+            }
+        })
+        const btnListado = document.getElementById("listado")
+        btnListado.addEventListener("click", ()=>{
+            let msg = document.getElementById("detalles")
+            msg.innerHTML= "<h1> lista: </h1> <pre>" + miInv.listar() + "</pre>"; 
+        })
+        const btnBuscar =document.getElementById("buscar");
+        btnBuscar.addEventListener("click", ()=>{
+            let cod= document.getElementById("cod").value 	
+            let msg = document.getElementById("detalles")
+            let producto = miInv.buscar(cod)
+            msg.innerHTML= producto ? producto.infoHtml() : `<h1> no se encontro</h1>`
+        })
+        const btnEliminar = document.getElementById("eliminar");
+        btnEliminar.addEventListener("click", () => {
+            let cod = document.getElementById("cod").value;
+            let msg = document.getElementById("detalles");
+            let eliminado = miInv.eliminarCodigo(cod);
+            if (eliminado) {
+                msg.innerHTML += "<p> se elimino producto" + eliminado.infoHtml() + "<p>";
+            } else {
+                msg.innerHTML += "<p> no se encontro producto para eliminar <p>";
+            }
+        });
+        const btnExtraerPrimero = document.getElementById("extraerPrimero");
+        btnExtraerPrimero.addEventListener("click", () => {
+            let msg = document.getElementById("detalles");
+            let extraido = miInv.extraerPrimero();
+            if (extraido) {
+                msg.innerHTML += "<p> se extrajo el primer producto" + extraido.infoHtml() + "<p>";
+            } else {
+                msg.innerHTML += "<p> la lista esta vacia <p>";
+            }
+        });
+        const btnExtraerUltimo = document.getElementById("extraerUltimo");
+        btnExtraerUltimo.addEventListener("click", () => {
+            let msg = document.getElementById("detalles");
+            let extraido = miInv.extraerUltimo();
+            if (extraido) {
+                msg.innerHTML += "<p> se extrajo el ultimo producto" + extraido.infoHtml() + "<p>";
+            } else {
+                msg.innerHTML += "<p> la lista esta vacia <p>";
+            }
+        });
+        const btnListadoInverso = document.getElementById("listadoInverso");
+        btnListadoInverso.addEventListener("click", () => {
+            let msg = document.getElementById("detalles");
+            msg.innerHTML = "<h1> lista inversa: </h1> <pre>" + miInv.listadoInverso() + "</pre>";
+        });
+    </script>
+</body>
+</html>
