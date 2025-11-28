@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="background: #252433; color: aliceblue;">    
+    <input type="text" id="inputExpr">
+    <button onclick="ejecutar()">Calcular</button>
+
+    <h3>Resultados:</h3>   
+    <strong>Notación PreOrder:</strong>
+    <div id="outPre"></div>
+    <br>
+    <strong>Notación PostOrder:</strong>
+    <div id="outPost"></div>
+    <br>
+    <strong>Resolución (desde Pre):</strong>
+    <div id="resPre"></div>
+    <br>
+    <strong>Resolución (desde Post):</strong>
+    <div id="resPost"></div>
+    <script>
+        function ejecutar() {
+            const textoInput = document.getElementById("inputExpr").value;
+            const arbol = new Tree();
+            arbol.build(textoInput);
+            const preStr = arbol.preOrder(arbol.root);
+            const postStr = arbol.postOrder(arbol.root);
+            const resPre = arbol.resolvePre(preStr);
+            const resPost = arbol.resolvePost(postStr);
+            document.getElementById("outPre").innerText = preStr;
+            document.getElementById("outPost").innerText = postStr;
+            document.getElementById("resPre").innerText = resPre;
+            document.getElementById("resPost").innerText = resPost;
+        }
+    </script>
+</body>
+<script src="final.js"> </script>
+</html>
